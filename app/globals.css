@@ -1,0 +1,57 @@
+:root {
+  --ink-blue: #0a1e33;
+  --prussian: #12304f;
+  --gold: #d9a93f;
+  --parchment: #efe6d0;
+  --slate: #7f93a8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--ink-blue);
+  color: var(--parchment);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  /* A faint star-atlas grid of meridians behind everything. */
+  background:
+    radial-gradient(ellipse at 70% 20%, rgba(217, 169, 63, 0.08), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(239, 230, 208, 0.035) 0 1px, transparent 1px 72px),
+    repeating-linear-gradient(0deg, rgba(239, 230, 208, 0.035) 0 1px, transparent 1px 72px),
+    var(--ink-blue);
+}
+
+a {
+  color: var(--gold);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

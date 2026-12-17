@@ -1,0 +1,365 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  gap: 2.5rem;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 32rem);
+  grid-template-areas:
+    "side board"
+    "chain chain";
+  justify-content: center;
+  align-items: start;
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  row-gap: 2.75rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ---------- side column ---------- */
+
+.side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 0.5rem;
+}
+
+.title {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  color: var(--parchment);
+  /* The one typographic flourish: the wordmark glows like the tiles do. */
+  text-shadow: 0 0 28px rgba(217, 169, 63, 0.35);
+}
+
+.lede {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: rgba(239, 230, 208, 0.82);
+  max-width: 34ch;
+}
+
+.scores {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.scores > div {
+  flex: 1;
+  border: 1px solid rgba(217, 169, 63, 0.35);
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem 0.7rem;
+  background: rgba(18, 48, 79, 0.6);
+}
+
+.scores dt {
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+.scores dd {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+.button,
+.ghost {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.4rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.button {
+  background: var(--gold);
+  color: var(--ink-blue);
+  border: 1px solid var(--gold);
+}
+
+.button:hover {
+  background: #e8bd5c;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--parchment);
+  border: 1px solid rgba(239, 230, 208, 0.45);
+}
+
+.ghost:hover {
+  background: rgba(239, 230, 208, 0.08);
+}
+
+.side .button {
+  align-self: flex-start;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+/* ---------- board ---------- */
+
+.boardWrap {
+  grid-area: board;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.board {
+  --gap: clamp(8px, 2.4cqi, 14px);
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: var(--gap);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(18, 48, 79, 0.2), rgba(10, 30, 51, 0.65)),
+    var(--prussian);
+  border: 1px solid rgba(217, 169, 63, 0.45);
+  box-shadow:
+    0 0 0 6px var(--ink-blue),
+    0 0 0 7px rgba(217, 169, 63, 0.25),
+    0 30px 60px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+  user-select: none;
+}
+
+/* Empty sockets: engraved rings on the chart. */
+.cell {
+  border-radius: 50%;
+  border: 1px solid rgba(217, 169, 63, 0.22);
+  background: radial-gradient(circle, rgba(239, 230, 208, 0.05) 0 2px, transparent 3px);
+}
+
+.tile {
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+  width: calc((100% - 5 * var(--gap)) / 4);
+  height: calc((100% - 5 * var(--gap)) / 4);
+  transform: translate(
+    calc(var(--c) * (100% + var(--gap))),
+    calc(var(--r) * (100% + var(--gap)))
+  );
+  transition: transform 120ms ease-out;
+  z-index: 1;
+}
+
+.orb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    var(--glow) 0%,
+    var(--hue) 46%,
+    color-mix(in srgb, var(--hue) 55%, #000) 100%
+  );
+  box-shadow:
+    0 0 calc(2cqi + 6px) color-mix(in srgb, var(--glow) 55%, transparent),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.name {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.7rem, 4.2cqi, 1.3rem);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.born .orb {
+  animation: born 200ms ease-out 90ms backwards;
+}
+
+.fused {
+  z-index: 2;
+}
+
+.fused .orb {
+  animation: fuse 220ms ease-out;
+}
+
+@keyframes born {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes fuse {
+  0% {
+    transform: scale(0.85);
+  }
+  45% {
+    transform: scale(1.14);
+    filter: brightness(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 2rem;
+  text-align: center;
+  border-radius: inherit;
+  background: rgba(10, 30, 51, 0.86);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 300ms ease-out;
+}
+
+.overlay h2 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.75rem, 8cqi, 2.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.overlay p {
+  max-width: 30ch;
+  line-height: 1.5;
+  color: rgba(239, 230, 208, 0.85);
+}
+
+.overlayActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- fusion chain ---------- */
+
+.chain {
+  grid-area: chain;
+}
+
+.chainTitle {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.stages {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
+}
+
+.stages li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.dot {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--glow), var(--hue) 60%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+.unknown {
+  color: rgba(127, 147, 168, 0.7);
+}
+
+.unknown .dot {
+  background: transparent;
+  border: 1px dashed rgba(127, 147, 168, 0.55);
+  box-shadow: none;
+}
+
+.footer {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 760px) {
+  .page {
+    justify-content: flex-start;
+  }
+
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "side"
+      "board"
+      "chain";
+    row-gap: 1.75rem;
+    max-width: 32rem;
+  }
+
+  .side {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.9rem 1rem;
+    padding-top: 0;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+
+  .lede {
+    grid-column: 1 / -1;
+  }
+
+  .hint {
+    grid-column: 1 / -1;
+  }
+
+  .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

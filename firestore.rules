@@ -1,0 +1,114 @@
+rules_version = '2';
+
+// Snakes & Ladders rooms. Each room lives at rooms/{code} (a 6-digit code) and is deleted when the game ends.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mirror of JUMPS in lib/board.ts: ladders and snakes as {square: destination}.
+    function jumps() {
+      return {
+        '4': 25, '13': 46, '27': 54, '33': 49, '40': 59, '50': 69, '62': 81, '74': 92,
+        '31': 9, '37': 3, '47': 16, '52': 29, '66': 45, '76': 58, '89': 53, '95': 75, '99': 41
+      };
+    }
+
+    function destination(from, roll) {
+      let landing = from + roll;
+      return landing > 100 ? from : jumps().get(string(landing), landing);
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Name and photo only: no email or anything else is allowed into a room.
+    function validPlayer(p, uid, color) {
+      return p.keys().hasOnly(['uid', 'name', 'photo', 'color'])
+        && p.uid == uid
+        && p.name is string && p.name.size() > 0 && p.name.size() <= 24
+        && p.photo is string && p.photo.size() <= 512
+        && p.color == color;
+    }
+
+    function live(room) {
+      return request.time < room.expiresAt;
+    }
+
+    function isPlayer(room) {
+      return room.players.size() > 0 && (room.players[0].uid == request.auth.uid
+        || (room.players.size() > 1 && room.players[1].uid == request.auth.uid));
+    }
+
+    match /rooms/{code} {
+      // You can open a room only by knowing its code; rooms can't be listed.
+      allow get: if signedIn() && (resource == null || live(resource.data));
+      allow list: if false;
+
+      allow create: if signedIn()
+        && code.matches('^[0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['status', 'hostUid', 'players', 'turn', 'positions',
+             'moveCount', 'lastMove', 'winnerUid', 'createdAt', 'expiresAt'])
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.players.size() == 1
+        && validPlayer(request.resource.data.players[0], request.auth.uid, 0)
+        && request.resource.data.turn == 0
+        && request.resource.data.positions.keys().hasOnly([request.auth.uid])
+        && request.resource.data.positions[request.auth.uid] == 0
+        && request.resource.data.moveCount == 0
+        && request.resource.data.lastMove == null
+        && request.resource.data.winnerUid == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt <= request.time + duration.value(25, 'h');
+
+      allow update: if signedIn() && live(resource.data) && (isJoin() || isMove());
+
+      // Any player may delete: when the game is over, when the starter cancels, or to leave.
+      allow delete: if signedIn() && isPlayer(resource.data);
+
+      function isJoin() {
+        let r = resource.data;
+        let d = request.resource.data;
+        return r.status == 'waiting'
+          && r.players.size() == 1
+          && r.players[0].uid != request.auth.uid
+          && d.diff(r).affectedKeys().hasOnly(['players', 'positions', 'status'])
+          && d.players.size() == 2
+          && d.players[0] == r.players[0]
+          && validPlayer(d.players[1], request.auth.uid, 1)
+          && d.positions.keys().hasOnly([r.players[0].uid, request.auth.uid])
+          && d.positions[r.players[0].uid] == 0
+          && d.positions[request.auth.uid] == 0
+          && d.status == 'playing';
+      }
+
+      function isMove() {
+        let r = resource.data;
+        let d = request.resource.data;
+        let me = request.auth.uid;
+        let other = r.players[1 - r.turn].uid;
+        let from = r.positions[me];
+        let roll = d.lastMove.roll;
+        let to = destination(from, roll);
+        let won = to == 100;
+        return r.status == 'playing'
+          && r.players[r.turn].uid == me
+          && d.diff(r).affectedKeys().hasOnly(['positions', 'lastMove', 'moveCount', 'turn', 'status', 'winnerUid'])
+          && roll is int && roll >= 1 && roll <= 6
+          && d.lastMove.keys().hasOnly(['uid', 'roll', 'from', 'to'])
+          && d.lastMove.uid == me
+          && d.lastMove.from == from
+          && d.lastMove.to == to
+          && d.positions.keys().hasOnly([me, other])
+          && d.positions[me] == to
+          && d.positions[other] == r.positions[other]
+          && d.moveCount == r.moveCount + 1
+          && d.players == r.players
+          && (won
+                ? d.status == 'finished' && d.winnerUid == me && d.turn == r.turn
+                : d.status == 'playing' && d.winnerUid == null && d.turn == 1 - r.turn);
+      }
+    }
+  }
+}

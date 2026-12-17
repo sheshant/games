@@ -1,0 +1,102 @@
+.hub {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.home {
+  font-size: 0.95rem;
+  color: var(--slate);
+  text-decoration: none;
+}
+
+.home:hover {
+  color: var(--parchment);
+}
+
+.title {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 9vw, 5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.lede {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: rgba(239, 230, 208, 0.82);
+  max-width: 44ch;
+}
+
+.cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: var(--parchment);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(217, 169, 63, 0.35);
+  background: rgba(18, 48, 79, 0.6);
+  transition: border-color 150ms ease;
+}
+
+.card:hover {
+  border-color: var(--gold);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.15rem 1.25rem;
+}
+
+.cardText strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+
+.cardText span {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgba(239, 230, 208, 0.78);
+}
+
+.back {
+  padding: 1rem clamp(1rem, 3vw, 2.5rem) 0;
+}
+
+.back a {
+  font-size: 0.95rem;
+  color: var(--slate);
+  text-decoration: none;
+}
+
+.back a:hover {
+  color: var(--parchment);
+}
