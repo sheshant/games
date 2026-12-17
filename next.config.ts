@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // Served from https://sheshant.github.io/games/ (a GitHub project site).
   basePath: "/games",
   images: { unoptimized: true },
+  // Hide the dev-only "N" badge: it covered the game controls on phones.
+  devIndicators: false,
 };
 
 export default nextConfig;

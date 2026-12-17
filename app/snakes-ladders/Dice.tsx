@@ -41,9 +41,12 @@ type Props = {
   canRoll: boolean;
   onRoll: () => void;
   label: string;
+  /** True when the label is addressed to this player ("Your roll"), to colour it. */
+  mine?: boolean;
+  hint?: string;
 };
 
-export default function Dice({ value, throwKey, canRoll, onRoll, label }: Props) {
+export default function Dice({ value, throwKey, canRoll, onRoll, label, mine, hint }: Props) {
   const [rot, setRot] = useState<[number, number]>(FACE_ROT[value] ?? [0, 0]);
   const [shaking, setShaking] = useState(false);
   const [landed, setLanded] = useState(false);
@@ -118,8 +121,10 @@ export default function Dice({ value, throwKey, canRoll, onRoll, label }: Props)
     if (canRoll) onRoll();
   };
 
+  const tossStyle = throwKey > 0 ? { animationDuration: `${ROLL_MS}ms` } : undefined;
+
   return (
-    <div className={styles.diceArea}>
+    <div className={`${styles.diceArea} ${canRoll ? styles.diceAreaReady : ""}`}>
       <button
         type="button"
         className={`${styles.diceButton} ${canRoll ? styles.diceReady : ""}`}
@@ -139,32 +144,39 @@ export default function Dice({ value, throwKey, canRoll, onRoll, label }: Props)
           }
         }}
       >
+        {/* Keyed by throwKey so the toss and its shadow restart on every throw. */}
+        <span key={`s${throwKey}`} className={`${styles.shadow} ${throwKey > 0 ? styles.shadowToss : ""}`} style={tossStyle} />
         <span className={`${styles.diceShake} ${shaking ? styles.shaking : ""} ${landed ? styles.landed : ""}`}>
-          <span className={styles.diceScene}>
-            <span
-              className={styles.cube}
-              style={{ transform: `rotateX(${rot[0]}deg) rotateY(${rot[1]}deg)`, transitionDuration: `${ROLL_MS}ms` }}
-            >
-              {[1, 2, 3, 4, 5, 6].map((f) => (
-                <span key={f} className={`${styles.face} ${FACE_CLASS[f]}`}>
-                  {Array.from({ length: 9 }, (_, i) => (
-                    <span key={i} className={PIPS[f].includes(i) ? styles.pip : undefined} />
-                  ))}
-                </span>
-              ))}
+          <span key={`t${throwKey}`} className={throwKey > 0 ? styles.toss : undefined} style={tossStyle}>
+            <span className={styles.diceScene}>
+              <span
+                className={styles.cube}
+                style={{ transform: `rotateX(${rot[0]}deg) rotateY(${rot[1]}deg)`, transitionDuration: `${ROLL_MS}ms` }}
+              >
+                {[1, 2, 3, 4, 5, 6].map((f) => (
+                  <span key={f} className={`${styles.face} ${FACE_CLASS[f]}`}>
+                    {Array.from({ length: 9 }, (_, i) => (
+                      <span key={i} className={PIPS[f].includes(i) ? styles.pip : undefined} />
+                    ))}
+                  </span>
+                ))}
+              </span>
             </span>
           </span>
         </span>
       </button>
-      <p className={styles.diceLabel} aria-live="polite">
-        {label}
-      </p>
-      {canRoll && <p className={styles.diceHint}>Press and hold to shake, then let go to throw.</p>}
-      {motionSupported && !motionReady && (
-        <button type="button" className={styles.linkButton} onClick={enableMotion}>
-          Turn on shake-to-roll
-        </button>
-      )}
+      <div className={styles.diceText}>
+        <p className={`${styles.diceLabel} ${mine ? styles.diceLabelMine : ""}`} aria-live="polite">
+          {label}
+        </p>
+        {canRoll && <p className={styles.diceHint}>Hold to shake, let go to throw.</p>}
+        {!canRoll && hint && <p className={styles.diceHint}>{hint}</p>}
+        {motionSupported && !motionReady && (
+          <button type="button" className={styles.linkButton} onClick={enableMotion}>
+            Turn on shake-to-roll
+          </button>
+        )}
+      </div>
     </div>
   );
 }

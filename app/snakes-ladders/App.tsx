@@ -15,14 +15,14 @@ import {
   type Player,
   type Room as RoomData,
 } from "@/lib/rooms";
-import { BoardArt } from "./Board";
+import { BoardArt, BoardPeek } from "./Board";
 import CodeInput from "./CodeInput";
 import Dice, { ROLL_MS } from "./Dice";
 import styles from "./sl.module.css";
 
 export const PLAYER_COLORS = [
-  { name: "Ember", fill: "#e2553f", light: "#ff9a7d" },
-  { name: "Glacier", fill: "#3d8ee8", light: "#9fd0ff" },
+  { name: "Kumkum", fill: "#df3462", light: "#ff8fab" },
+  { name: "Neel", fill: "#2f7be8", light: "#9cc3ff" },
 ] as const;
 
 type View = { kind: "menu" } | { kind: "join" } | { kind: "room"; code: string };
@@ -80,11 +80,25 @@ function firstName(user: User) {
   return (user.displayName ?? "").trim().split(/\s+/)[0] || "there";
 }
 
+/** Two-column screen: words and actions on the left, a corner of the board as key art on the right. */
+function Screen({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={styles.screen}>
+      <section className={styles.panel}>{children}</section>
+      <div className={styles.peekWrap}>
+        <BoardPeek />
+      </div>
+    </div>
+  );
+}
+
 function Intro() {
   return (
-    <header className={styles.intro}>
+    <header className={styles.panel}>
       <h1 className={styles.title}>Snakes &amp; Ladders</h1>
-      <p className={styles.lede}>Race a friend from square 1 to 100. Ladders lift you up; snakes send you back down.</p>
+      <p className={styles.lede}>
+        Race a friend from square 1 to 100. <strong>Ladders</strong> lift you up; <strong>snakes</strong> send you back down.
+      </p>
     </header>
   );
 }
@@ -93,7 +107,7 @@ function SignIn() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <section className={styles.panel}>
+    <Screen>
       <Intro />
       <button
         className={styles.google}
@@ -120,20 +134,22 @@ function SignIn() {
       </button>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <p className={styles.fine}>Only your first name and profile photo are shown to the other player.</p>
-    </section>
+    </Screen>
   );
 }
+
+const ICON = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 function Menu({ user, onStarted, onJoin }: { user: User; onStarted: (code: string) => void; onJoin: () => void }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <section className={styles.panel}>
+    <Screen>
       <Intro />
-      <p className={styles.hello}>Hi {firstName(user)}. Start a new game and share its code, or join a friend&apos;s game.</p>
+      <p className={styles.hello}>Hi {firstName(user)}, ready to play?</p>
       <div className={styles.choices}>
         <button
-          className={styles.choice}
+          className={`${styles.choice} ${styles.choiceMain}`}
           disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -146,10 +162,20 @@ function Menu({ user, onStarted, onJoin }: { user: User; onStarted: (code: strin
             }
           }}
         >
+          <span className={styles.choiceIcon} aria-hidden>
+            <svg viewBox="0 0 24 24" width="24" height="24" {...ICON}>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
           <strong>{busy ? "Starting…" : "Start a game"}</strong>
           <span>Get a 6-digit code to send your friend</span>
         </button>
         <button className={styles.choice} onClick={onJoin} disabled={busy}>
+          <span className={styles.choiceIcon} aria-hidden>
+            <svg viewBox="0 0 24 24" width="24" height="24" {...ICON}>
+              <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M11 8l4 4-4 4" />
+            </svg>
+          </span>
           <strong>Join a game</strong>
           <span>Enter the code your friend sent you</span>
         </button>
@@ -158,7 +184,7 @@ function Menu({ user, onStarted, onJoin }: { user: User; onStarted: (code: strin
       <button className={styles.linkButton} onClick={() => signOutUser()}>
         Sign out
       </button>
-    </section>
+    </Screen>
   );
 }
 
@@ -181,9 +207,9 @@ function Join({ user, onJoined, onBack }: { user: User; onJoined: (code: string)
   };
 
   return (
-    <section className={styles.panel}>
+    <Screen>
       <h1 className={styles.title}>Join a game</h1>
-      <p className={styles.hello}>Enter the 6-digit code from your friend.</p>
+      <p className={styles.lede}>Enter the 6-digit code from your friend.</p>
       <form
         className={styles.joinForm}
         onSubmit={(e) => {
@@ -202,7 +228,53 @@ function Join({ user, onJoined, onBack }: { user: User; onJoined: (code: string)
           </button>
         </div>
       </form>
-    </section>
+    </Screen>
+  );
+}
+
+const CONFETTI_COLORS = ["#f4a51c", "#df3462", "#2f7be8", "#4f8a2c", "#f6e7c4"];
+
+/** Win screen. Confetti falls only for the winner (and never under reduced motion). */
+function WinOverlay({ winner, me, onExit }: { winner: Player; me: string; onExit: () => void }) {
+  const [pieces] = useState(() =>
+    Array.from({ length: 36 }, (_, i) => ({
+      left: Math.random() * 100,
+      delay: Math.random() * 0.6,
+      duration: 1.8 + Math.random() * 1.4,
+      spin: `${Math.round(360 + Math.random() * 540) * (i % 2 ? 1 : -1)}deg`,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    })),
+  );
+  const mine = winner.uid === me;
+  const c = PLAYER_COLORS[winner.color];
+  return (
+    <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="win-title">
+      {mine && pieces.map((p, i) => (
+        <span
+          key={i}
+          className={styles.confetti}
+          style={
+            {
+              left: `${p.left}%`,
+              background: p.color,
+              animationDelay: `${p.delay}s`,
+              animationDuration: `${p.duration}s`,
+              "--spin": p.spin,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+      <div className={styles.overlayCard}>
+        <span className={styles.winToken} style={{ background: c.fill }} aria-hidden>
+          {winner.name[0]?.toUpperCase()}
+        </span>
+        <h2 id="win-title">{mine ? "You won!" : `${winner.name} won`}</h2>
+        <p>{mine ? "First to 100. Nicely played." : "So close. Fancy a rematch?"}</p>
+        <button className={styles.primary} onClick={onExit} autoFocus>
+          Play again
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -228,7 +300,7 @@ function Room({ user, code, onExit }: { user: User; code: string; onExit: () => 
   const [throwKey, setThrowKey] = useState(0);
   const [message, setMessage] = useState("");
   const [winner, setWinner] = useState<Player | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"" | "code" | "link">("");
   /** Player whose move is animating, so the turn highlight moves on only after the token stops. */
   const [mover, setMover] = useState<string | null>(null);
 
@@ -375,45 +447,64 @@ function Room({ user, code, onExit }: { user: User; code: string; onExit: () => 
 
   if (ended)
     return (
-      <section className={styles.panel}>
+      <Screen>
         <h1 className={styles.title}>Game over</h1>
-        <p className={styles.hello}>{ended}</p>
+        <p className={styles.lede}>{ended}</p>
         <button className={styles.primary} onClick={onExit}>
           Back to start
         </button>
-      </section>
+      </Screen>
     );
 
   if (!room) return <p className={styles.loading}>{error || "Opening the game…"}</p>;
 
   if (room.status === "waiting")
     return (
-      <section className={styles.panel}>
+      <Screen>
         <h1 className={styles.title}>Your game code</h1>
-        <p className={styles.hello}>Send this code to your friend. The game starts as soon as they join.</p>
-        <p className={styles.bigCode} aria-label={`Game code ${code.split("").join(" ")}`}>
-          {code.slice(0, 3)}
-          <span>{code.slice(3)}</span>
+        <p className={styles.lede}>Send this code to your friend. The game starts as soon as they join.</p>
+        <p className={styles.codeTiles} aria-label={`Game code ${code.split("").join(" ")}`}>
+          {code.split("").map((d, i) => (
+            <span key={i} className={styles.codeTile} aria-hidden>
+              {d}
+            </span>
+          ))}
         </p>
         <div className={styles.row}>
           <button
             className={styles.primary}
             onClick={async () => {
               await navigator.clipboard.writeText(code).catch(() => {});
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
+              setCopied("code");
+              setTimeout(() => setCopied(""), 2000);
             }}
           >
-            {copied ? "Copied" : "Copy code"}
+            {copied === "code" ? "Code copied" : "Copy code"}
           </button>
-          <button className={styles.secondary} onClick={() => leave()}>
-            Cancel game
+          <button
+            className={styles.secondary}
+            onClick={async () => {
+              const url = window.location.href;
+              const text = `Play Snakes & Ladders with me. Game code: ${code}`;
+              if (navigator.share) {
+                await navigator.share({ title: "Snakes & Ladders", text, url }).catch(() => {});
+                return;
+              }
+              await navigator.clipboard.writeText(url).catch(() => {});
+              setCopied("link");
+              setTimeout(() => setCopied(""), 2000);
+            }}
+          >
+            {copied === "link" ? "Link copied" : "Share invite link"}
           </button>
         </div>
         <p className={styles.waiting}>
           <span className={styles.pulse} aria-hidden /> Waiting for the other player…
         </p>
-      </section>
+        <button className={styles.linkButton} onClick={() => leave()}>
+          Cancel game
+        </button>
+      </Screen>
     );
 
   const myTurn = room.status === "playing" && room.players[room.turn]?.uid === me;
@@ -439,10 +530,41 @@ function Room({ user, code, onExit }: { user: User; code: string; onExit: () => 
     return { x: c.x + (idx === 0 ? -18 : 18), y: c.y + 8 };
   };
 
+  // Whoever is moving (or about to roll) lights up in their own colour.
+  const activeUid = winner ? null : (mover ?? (room.status === "playing" ? current?.uid : null));
+  const activePlayer = room.players.find((p) => p.uid === activeUid);
+  const turnColor = activePlayer ? PLAYER_COLORS[activePlayer.color].fill : undefined;
+
   return (
-    <section className={styles.game}>
+    <section className={styles.game} style={turnColor ? ({ "--turn": turnColor } as React.CSSProperties) : undefined}>
+      <ul className={styles.players}>
+        {room.players.map((p) => {
+          const pos = disp[p.uid] ?? 0;
+          return (
+            <li
+              key={p.uid}
+              className={`${styles.player} ${p.uid === activeUid ? styles.playerActive : ""}`}
+              style={{ "--pc": PLAYER_COLORS[p.color].fill } as React.CSSProperties}
+            >
+              <span className={styles.badge} aria-hidden>
+                {p.name[0]?.toUpperCase()}
+                {p.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.photo} alt="" width={40} height={40} referrerPolicy="no-referrer" />
+                ) : null}
+              </span>
+              <span className={styles.pname}>
+                {p.name}
+                {p.uid === me && <em> (you)</em>}
+              </span>
+              <span className={styles.square}>{pos === 0 ? "Start" : `Square ${pos}`}</span>
+            </li>
+          );
+        })}
+      </ul>
+
       <div className={styles.boardWrap}>
-        <svg viewBox="0 0 1000 1090" className={styles.board} role="img" aria-label="Game board">
+        <svg viewBox="-16 -16 1032 1122" className={styles.board} role="img" aria-label="Game board">
           <defs>
             {PLAYER_COLORS.map((c, i) => (
               <radialGradient id={`tok${i}`} key={i} cx="35%" cy="30%" r="70%">
@@ -450,77 +572,60 @@ function Room({ user, code, onExit }: { user: User; code: string; onExit: () => 
                 <stop offset="70%" stopColor={c.fill} />
               </radialGradient>
             ))}
+            <clipPath id="boardClip">
+              <rect x="0" y="0" width="1000" height="1090" rx="14" />
+            </clipPath>
           </defs>
-          <BoardArt />
-          <rect x="0" y="1000" width="1000" height="90" className={styles.startStrip} />
-          <text x="110" y="1056" className={styles.startText}>
+          <rect x="-16" y="-16" width="1032" height="1122" rx="28" className={styles.frame} />
+          <rect x="-7" y="-7" width="1014" height="1104" rx="20" className={styles.frameLine} />
+          <g clipPath="url(#boardClip)">
+            <BoardArt />
+            <rect x="0" y="1000" width="1000" height="90" className={styles.startStrip} />
+          </g>
+          <text x="110" y="1058" className={styles.startText}>
             Start
           </text>
           {room.players.map((p) => {
             const { x, y } = tokenPos(p.uid);
+            const c = PLAYER_COLORS[p.color];
+            const hopping = mover === p.uid && slide !== p.uid;
             return (
               <g
                 key={p.uid}
-                className={`${styles.token} ${slide === p.uid ? styles.tokenSlide : ""}`}
+                className={`${styles.token} ${slide === p.uid ? styles.tokenSlide : ""} ${p.uid === activeUid && !mover ? styles.tokenActive : ""}`}
                 style={{ transform: `translate(${x}px, ${y}px)` }}
               >
-                <circle r="30" fill="rgba(10,30,51,.35)" cx="3" cy="5" />
-                <circle r="28" fill={`url(#tok${p.color})`} stroke="#fff" strokeWidth="4" />
-                <text className={styles.tokenText} dy="9">
-                  {p.name[0]?.toUpperCase()}
-                </text>
+                <circle r="30" className={styles.tokenRing} stroke={c.fill} />
+                {/* Remounts on every square so the hop replays step by step. */}
+                <g key={hopping ? (disp[p.uid] ?? 0) : "still"} className={hopping ? styles.hop : undefined}>
+                  <circle r="30" fill="rgba(23,26,69,.3)" cx="3" cy="6" />
+                  <circle r="28" fill={`url(#tok${p.color})`} stroke="#fff" strokeWidth="4" />
+                  <text className={styles.tokenText} dy="10">
+                    {p.name[0]?.toUpperCase()}
+                  </text>
+                </g>
               </g>
             );
           })}
         </svg>
       </div>
 
-      <aside className={styles.side}>
-        <ul className={styles.players}>
-          {room.players.map((p, i) => (
-            <li
-              key={p.uid}
-              className={
-                (mover ? mover === p.uid : room.turn === i && room.status === "playing") ? styles.activePlayer : undefined
-              }
-            >
-              <span className={styles.swatch} style={{ background: PLAYER_COLORS[p.color].fill }} />
-              {p.photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.photo} alt="" width={36} height={36} referrerPolicy="no-referrer" className={styles.avatar} />
-              ) : null}
-              <span className={styles.pname}>
-                {p.name}
-                {p.uid === me && <em> (you)</em>}
-              </span>
-              <span className={styles.square}>{(disp[p.uid] ?? 0) === 0 ? "Start" : `Square ${disp[p.uid]}`}</span>
-            </li>
-          ))}
-        </ul>
-
-        <Dice value={diceValue} throwKey={throwKey} canRoll={canRoll} onRoll={onRoll} label={label} />
-
+      <div className={styles.tray}>
+        <Dice value={diceValue} throwKey={throwKey} canRoll={canRoll} onRoll={onRoll} label={label} mine={canRoll} />
         <p className={styles.message} aria-live="polite">
           {message || "First to square 100 wins. You need the exact roll to finish."}
         </p>
         {error && <p className={styles.error} role="alert">{error}</p>}
+      </div>
 
-        <button className={styles.linkButton} onClick={() => leave("Leave this game? It will end for both players.")}>
-          Leave game
-        </button>
-      </aside>
+      <button
+        className={`${styles.linkButton} ${styles.leave}`}
+        onClick={() => leave("Leave this game? It will end for both players.")}
+      >
+        Leave game
+      </button>
 
-      {winner && (
-        <div className={styles.overlay} role="dialog" aria-labelledby="win-title">
-          <div className={styles.overlayCard}>
-            <h2 id="win-title">{winner.uid === me ? "You won!" : `${winner.name} won`}</h2>
-            <p>{winner.uid === me ? "First to 100. Nicely played." : "So close. Fancy a rematch?"}</p>
-            <button className={styles.primary} onClick={onExit} autoFocus>
-              Play again
-            </button>
-          </div>
-        </div>
-      )}
+      {winner && <WinOverlay winner={winner} me={me} onExit={onExit} />}
     </section>
   );
 }

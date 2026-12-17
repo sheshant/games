@@ -2,10 +2,11 @@ import { memo } from "react";
 import { LADDERS, SNAKES, squareCenter } from "@/lib/board";
 import styles from "./sl.module.css";
 
+// Painted-cloth colours: leaf green, madder red and a dark indigo cobra.
 const SNAKE_COLORS = [
-  { body: "#2f8a7e", belly: "#7fd1c2" },
-  { body: "#b8432f", belly: "#f0a184" },
-  { body: "#6a52c9", belly: "#b9a8ff" },
+  { body: "#4f8a2c", belly: "#b9dc7c" },
+  { body: "#b23a2a", belly: "#f3a77f" },
+  { body: "#2f3474", belly: "#8f96e0" },
 ];
 
 /** A wavy path from head to tail: a sine wave along the straight line, smoothed with quadratic curves. */
@@ -71,17 +72,29 @@ function Snake({ head, tail, index }: { head: number; tail: number; index: numbe
   const deg = (angle * 180) / Math.PI;
   return (
     <g className={styles.snake}>
-      <path d={d} stroke="rgba(10,30,51,.35)" strokeWidth={26} transform="translate(4 6)" />
+      <path d={d} stroke="rgba(23,26,69,.28)" strokeWidth={26} transform="translate(4 6)" />
       <path d={d} stroke={c.body} strokeWidth={24} />
       <path d={d} stroke={c.belly} strokeWidth={8} strokeDasharray="3 13" opacity={0.85} />
       <g transform={`translate(${h.x} ${h.y}) rotate(${deg})`}>
-        <path d="M -30 0 l -14 -5 m 14 5 l -14 5" stroke="#b8432f" strokeWidth={3} />
+        <path d="M -30 0 l -14 -5 m 14 5 l -14 5" stroke="#c8402f" strokeWidth={3} />
         <ellipse rx={24} ry={19} fill={c.body} />
         <circle cx={-8} cy={-9} r={5} fill="#fff" />
         <circle cx={-8} cy={9} r={5} fill="#fff" />
-        <circle cx={-9.5} cy={-9} r={2.4} fill="#0a1e33" />
-        <circle cx={-9.5} cy={9} r={2.4} fill="#0a1e33" />
+        <circle cx={-9.5} cy={-9} r={2.4} fill="#171a45" />
+        <circle cx={-9.5} cy={9} r={2.4} fill="#171a45" />
       </g>
+    </g>
+  );
+}
+
+/** A lotus on square 100: in Moksha Patam, the last square is liberation. */
+function Lotus({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} aria-hidden>
+      {[-60, -30, 0, 30, 60].map((r) => (
+        <path key={r} d="M0 0 C -11 -14 -9 -30 0 -38 C 9 -30 11 -14 0 0 Z" className={styles.lotus} transform={`rotate(${r})`} />
+      ))}
+      <circle r={7} className={styles.lotusInner} />
     </g>
   );
 }
@@ -102,9 +115,11 @@ export const BoardArt = memo(function BoardArt() {
       </text>,
     );
   }
+  const top = squareCenter(100);
   return (
     <>
       {cells}
+      <Lotus x={top.x + 8} y={top.y + 10} />
       {Object.entries(LADDERS).map(([f, t]) => (
         <Ladder key={f} from={+f} to={t} />
       ))}
@@ -116,3 +131,15 @@ export const BoardArt = memo(function BoardArt() {
     </>
   );
 });
+
+/** The top five rows of the board, used as key art on the menu screens. */
+export function BoardPeek() {
+  return (
+    <svg viewBox="-14 -14 1028 528" className={styles.peek} aria-hidden>
+      <rect x="-14" y="-14" width="1028" height="528" className={styles.frame} />
+      <BoardArt />
+      {/* Cover the edge of the sixth row so the crop ends cleanly. */}
+      <rect x="-14" y="500" width="1028" height="28" className={styles.frame} />
+    </svg>
+  );
+}

@@ -44,3 +44,6 @@ next-env.d.ts
 *-debug.log
 .playwright-mcp/
 AGENTS.md
+
+# Impeccable design-checker cache
+.impeccable/
