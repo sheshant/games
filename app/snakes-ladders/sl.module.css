@@ -1,14 +1,14 @@
 /*
- * Snakes & Ladders: "painted game cloth".
+ * Snakes & Ladders: "painted game cloth" on dark green.
  * The game descends from Moksha Patam, played on hand-painted cloth boards, so the page is
- * indigo-dyed cloth with a saffron accent, and the board is the painted artifact on top of it.
+ * green-dyed cloth with a saffron accent, and the board is the painted artifact on top of it.
  */
 
 .page {
-  --cloth: #171a45;
-  --cloth-deep: #0f1133;
-  --panel: #20245a;
-  --panel-hi: #292e6e;
+  --cloth: #143323;
+  --cloth-deep: #0c2116;
+  --panel: #1c4130;
+  --panel-hi: #234e3a;
   --line: rgba(246, 231, 196, 0.16);
   --chalk: #f6e7c4;
   --muted: #c4bba3;
@@ -83,7 +83,7 @@
   box-shadow:
     0 0 0 8px var(--panel),
     0 0 0 9px var(--line),
-    0 30px 60px rgba(5, 6, 25, 0.5);
+    0 30px 60px rgba(3, 14, 8, 0.5);
 }
 
 .title {
@@ -353,7 +353,7 @@
   color: var(--cloth-deep);
   background: linear-gradient(180deg, #fbf1d9, #ecd8aa);
   border-radius: 12px;
-  box-shadow: 0 10px 20px rgba(5, 6, 25, 0.35);
+  box-shadow: 0 10px 20px rgba(3, 14, 8, 0.35);
 }
 
 .codeTile:nth-child(4) {
@@ -414,13 +414,13 @@
   height: auto;
   user-select: none;
   -webkit-user-select: none;
-  filter: drop-shadow(0 24px 40px rgba(5, 6, 25, 0.5));
+  filter: drop-shadow(0 24px 40px rgba(3, 14, 8, 0.5));
 }
 
 /* ---------- board art ---------- */
 
 .frame {
-  fill: var(--panel, #20245a);
+  fill: var(--panel, #1c4130);
 }
 
 .frameLine {
@@ -443,7 +443,7 @@
   font-family: var(--font-game), var(--font-display), sans-serif;
   font-weight: 700;
   font-size: 24px;
-  fill: #2c2f68;
+  fill: #1f3d2b;
 }
 
 .cellFinish {
@@ -467,7 +467,7 @@
 }
 
 .startStrip {
-  fill: #20245a;
+  fill: #1c4130;
 }
 
 .startText {
@@ -490,7 +490,7 @@
 }
 
 .ladder {
-  filter: drop-shadow(3px 6px 0 rgba(23, 26, 69, 0.22));
+  filter: drop-shadow(3px 6px 0 rgba(12, 33, 22, 0.22));
 }
 
 .snake path {
@@ -822,8 +822,8 @@
   border-radius: 18px;
   background: radial-gradient(circle at 30% 25%, #fffaf0, #f3e4c2 75%);
   box-shadow:
-    inset 0 0 0 2px rgba(44, 47, 104, 0.12),
-    inset 0 -7px 12px rgba(44, 47, 104, 0.16);
+    inset 0 0 0 2px rgba(31, 61, 43, 0.12),
+    inset 0 -7px 12px rgba(31, 61, 43, 0.16);
   backface-visibility: hidden;
 }
 
@@ -832,7 +832,7 @@
   height: 15px;
   margin: auto;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #4a4f9a, #171a45);
+  background: radial-gradient(circle at 35% 30%, #3f6b52, #143323);
 }
 
 .f1 .pip {
@@ -892,7 +892,7 @@
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  background: rgba(15, 17, 51, 0.72);
+  background: rgba(12, 33, 22, 0.72);
   backdrop-filter: blur(6px);
   animation: fadeIn 300ms var(--ease-out);
   overflow: hidden;
@@ -910,7 +910,7 @@
   background: var(--panel);
   box-shadow:
     0 0 0 1.5px var(--line),
-    0 40px 80px rgba(5, 6, 25, 0.6);
+    0 40px 80px rgba(3, 14, 8, 0.6);
   animation: rise 420ms var(--ease-out);
 }
 
@@ -938,7 +938,7 @@
   font-size: 2.2rem;
   color: #fff;
   border: 5px solid #fff;
-  box-shadow: 0 12px 24px rgba(5, 6, 25, 0.5);
+  box-shadow: 0 12px 24px rgba(3, 14, 8, 0.5);
 }
 
 .confetti {

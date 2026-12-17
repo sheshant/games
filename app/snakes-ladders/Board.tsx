@@ -72,7 +72,7 @@ function Snake({ head, tail, index }: { head: number; tail: number; index: numbe
   const deg = (angle * 180) / Math.PI;
   return (
     <g className={styles.snake}>
-      <path d={d} stroke="rgba(23,26,69,.28)" strokeWidth={26} transform="translate(4 6)" />
+      <path d={d} stroke="rgba(12,33,22,.28)" strokeWidth={26} transform="translate(4 6)" />
       <path d={d} stroke={c.body} strokeWidth={24} />
       <path d={d} stroke={c.belly} strokeWidth={8} strokeDasharray="3 13" opacity={0.85} />
       <g transform={`translate(${h.x} ${h.y}) rotate(${deg})`}>
@@ -80,8 +80,8 @@ function Snake({ head, tail, index }: { head: number; tail: number; index: numbe
         <ellipse rx={24} ry={19} fill={c.body} />
         <circle cx={-8} cy={-9} r={5} fill="#fff" />
         <circle cx={-8} cy={9} r={5} fill="#fff" />
-        <circle cx={-9.5} cy={-9} r={2.4} fill="#171a45" />
-        <circle cx={-9.5} cy={9} r={2.4} fill="#171a45" />
+        <circle cx={-9.5} cy={-9} r={2.4} fill="#143323" />
+        <circle cx={-9.5} cy={9} r={2.4} fill="#143323" />
       </g>
     </g>
   );

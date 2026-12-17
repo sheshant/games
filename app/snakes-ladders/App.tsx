@@ -598,7 +598,7 @@ function Room({ user, code, onExit }: { user: User; code: string; onExit: () => 
                 <circle r="30" className={styles.tokenRing} stroke={c.fill} />
                 {/* Remounts on every square so the hop replays step by step. */}
                 <g key={hopping ? (disp[p.uid] ?? 0) : "still"} className={hopping ? styles.hop : undefined}>
-                  <circle r="30" fill="rgba(23,26,69,.3)" cx="3" cy="6" />
+                  <circle r="30" fill="rgba(12,33,22,.3)" cx="3" cy="6" />
                   <circle r="28" fill={`url(#tok${p.color})`} stroke="#fff" strokeWidth="4" />
                   <text className={styles.tokenText} dy="10">
                     {p.name[0]?.toUpperCase()}
