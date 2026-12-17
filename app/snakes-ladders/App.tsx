@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { FINISH, applyMove, rollDie, squareCenter } from "@/lib/board";
-import { firebase, signInWithGoogle, signOutUser } from "@/lib/firebase";
+import { Share } from "@capacitor/share";
+import { firebase, isNativeApp, signInWithGoogle, signOutUser } from "@/lib/firebase";
 import {
   RoomError,
   createRoom,
@@ -25,6 +26,9 @@ export const PLAYER_COLORS = [
   { name: "Neel", fill: "#2f7be8", light: "#9cc3ff" },
 ] as const;
 
+/** Public address of the game, used in invite links from both the website and the apps. */
+const SITE_URL = "https://sheshant.github.io/games/snakes-ladders";
+
 type View = { kind: "menu" } | { kind: "join" } | { kind: "room"; code: string };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -36,6 +40,7 @@ function errorText(e: unknown) {
   const code = (e as { code?: string }).code ?? "";
   if (code === "auth/popup-blocked") return "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.";
   if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return "";
+  if (code === "app/no-google-account") return "There's no Google account on this phone. Add one in Settings, then try again.";
   if (code === "unavailable") return "You're offline. Check your connection and try again.";
   return "Something went wrong. Try again.";
 }
@@ -484,8 +489,13 @@ function Room({ user, code, onExit }: { user: User; code: string; onExit: () => 
           <button
             className={styles.secondary}
             onClick={async () => {
-              const url = window.location.href;
+              // Always the website's address: inside the phone apps, location.href is an app-internal URL.
+              const url = `${SITE_URL}?code=${code}`;
               const text = `Play Snakes & Ladders with me. Game code: ${code}`;
+              if (isNativeApp()) {
+                await Share.share({ title: "Snakes & Ladders", text, url, dialogTitle: "Invite a friend" }).catch(() => {});
+                return;
+              }
               if (navigator.share) {
                 await navigator.share({ title: "Snakes & Ladders", text, url }).catch(() => {});
                 return;

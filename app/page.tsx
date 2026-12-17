@@ -1,7 +1,12 @@
 import Link from "next/link";
 import styles from "./hub.module.css";
+import SnakesScreen from "./snakes-ladders/SnakesScreen";
+
+/** Set by `npm run build:app`: the iOS and Android apps open straight into Snakes & Ladders. */
+const IN_APP = process.env.NEXT_PUBLIC_BUILD_TARGET === "app";
 
 export default function Home() {
+  if (IN_APP) return <SnakesScreen inApp />;
   return (
     <main className={styles.hub}>
       <header className={styles.head}>

@@ -25,6 +25,13 @@
     var(--cloth);
 }
 
+/* Inside the phone apps the page runs edge to edge: keep clear of the notch and home bar. */
+.inApp {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
 .page ::selection {
   background: var(--saffron);
   color: var(--cloth-deep);
