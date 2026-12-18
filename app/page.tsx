@@ -45,6 +45,29 @@ export default function Home() {
           </Link>
         </li>
         <li>
+          {/* Taash is its own site (it has its own game server), so this is a plain link. */}
+          <a href="https://sheshant.github.io/cards/" className={styles.card}>
+            <svg viewBox="0 0 200 120" className={styles.art} aria-hidden>
+              <rect width="200" height="120" fill="#5c1624" />
+              {[
+                [-27, "#c4312b", "♦"],
+                [-9, "#1c1a17", "♣"],
+                [9, "#c4312b", "♥"],
+                [27, "#1c1a17", "♠"],
+              ].map(([r, c, suit]) => (
+                <g key={r as number} transform={`translate(100 128) rotate(${r})`}>
+                  <rect x="-22" y="-100" width="44" height="64" rx="5" fill="#f6efe0" stroke="#3a0c16" strokeWidth="1.5" />
+                  <text x="0" y="-58" textAnchor="middle" fontSize="26" fill={c as string}>{suit}</text>
+                </g>
+              ))}
+            </svg>
+            <span className={styles.cardText}>
+              <strong>Taash</strong>
+              <span>Callbreak with three friends online, with or without bidding. Hearts, Teen Patti and Rummy to follow.</span>
+            </span>
+          </a>
+        </li>
+        <li>
           <Link href="/starforge" className={styles.card}>
             <svg viewBox="0 0 200 120" className={styles.art} aria-hidden>
               <rect width="200" height="120" fill="#12304f" />
